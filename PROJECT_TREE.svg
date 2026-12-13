@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1640" viewBox="0 0 1120 1640" role="img" aria-labelledby="title description">
+  <title id="title">CreamOS 项目结构树</title>
+  <desc id="description">CreamOS 项目主要源文件、配置与资源的目录树；构建产物已折叠。</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f8fc"/>
+      <stop offset="1" stop-color="#eaf0fb"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#273553" flood-opacity=".10"/>
+    </filter>
+  </defs>
+  <rect width="1120" height="1640" fill="url(#background)"/>
+  <rect x="48" y="38" width="1024" height="1564" rx="26" fill="#fff" filter="url(#shadow)"/>
+  <circle cx="92" cy="91" r="13" fill="#ef6a62"/>
+  <circle cx="132" cy="91" r="13" fill="#f3bd4f"/>
+  <circle cx="172" cy="91" r="13" fill="#61c454"/>
+  <text x="84" y="157" fill="#18243a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="32" font-weight="700">CreamOS 项目结构</text>
+  <text x="84" y="190" fill="#738098" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15">主要源码、配置与资源 · build/ 和 target/ 中的生成文件已折叠</text>
+  <line x1="84" y1="211" x2="1036" y2="211" stroke="#e8edf4"/>
+  <rect x="84" y="230" width="952" height="1316" rx="14" fill="#f8fafd"/>
+  <text x="108" y="269" fill="#2273d4" font-family="SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="16" font-weight="700" xml:space="preserve">
+    <tspan x="108" dy="0">CreamOS/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">OpenCream.command</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">README.md</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">README zh_CN.md</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">README zh_TW.md</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">README js_JP.md</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#36445b">README kr_KO.md</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#2273d4" font-weight="700">assets/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">gtk/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#2273d4">LiquidGlass/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   ├── </tspan><tspan fill="#36445b">index.theme</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   └── </tspan><tspan fill="#36445b">gtk-3.0/gtk.css</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#2273d4">Material3/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   ├── </tspan><tspan fill="#36445b">index.theme</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   └── </tspan><tspan fill="#36445b">gtk-3.0/gtk.css</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#2273d4">OpenCream/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   ├── </tspan><tspan fill="#36445b">index.theme</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   │   └── </tspan><tspan fill="#36445b">gtk-3.0/gtk.css</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#2273d4">Texture/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │       ├── </tspan><tspan fill="#36445b">index.theme</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │       └── </tspan><tspan fill="#36445b">gtk-3.0/gtk.css</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">installer/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">branding.desc · build-id</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">calamares-install-cream.desktop</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">cream-desktop-icon · cream-installer</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">cream-session-branding(.desktop)</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#36445b">creamos-{logo,splash,wallpaper,welcome}.*</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">openbox/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">autostart</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#36445b">menu.xml</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">pcmanfm/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#36445b">desktop-items-0.conf</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">opencream-rpm</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">picom.conf</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   └── </tspan><tspan fill="#36445b">tint2rc</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#2273d4" font-weight="700">build/</tspan><tspan fill="#8792a5">（虚拟磁盘等生成产物，已折叠）</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#2273d4" font-weight="700">rust-kernel/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">.cargo/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#36445b">config.toml</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">Cargo.toml · Cargo.lock · build.rs</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">rust-toolchain.toml</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">kernel/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   ├── </tspan><tspan fill="#36445b">Cargo.toml</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#2273d4">src/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │       ├── </tspan><tspan fill="#36445b">main.rs</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │       ├── </tspan><tspan fill="#36445b">interrupts.rs</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │       └── </tspan><tspan fill="#36445b">serial.rs</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#2273d4">src/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   │   └── </tspan><tspan fill="#36445b">main.rs</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   └── </tspan><tspan fill="#8792a5">target/（编译产物，已折叠）</tspan>
+    <tspan x="108" dy="22" fill="#62708a">├── </tspan><tspan fill="#2273d4" font-weight="700">scripts/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">boot-installer.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">build-installer-iso.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">build-source-iso.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">create-disk.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">install-opencream.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   ├── </tspan><tspan fill="#36445b">run-qemu.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">│   └── </tspan><tspan fill="#36445b">run-rust-kernel.sh</tspan>
+    <tspan x="108" dy="22" fill="#62708a">└── </tspan><tspan fill="#2273d4" font-weight="700">vendor/fonts/</tspan>
+    <tspan x="108" dy="22" fill="#62708a">    ├── </tspan><tspan fill="#36445b">MiSans-Regular.ttf</tspan>
+    <tspan x="108" dy="22" fill="#62708a">    ├── </tspan><tspan fill="#36445b">MiSansLatin-Regular.ttf</tspan>
+    <tspan x="108" dy="22" fill="#62708a">    └── </tspan><tspan fill="#36445b">README.md</tspan>
+  </text>
+  <text x="84" y="1576" fill="#8994a7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">CreamOS · 项目目录概览</text>
+</svg>
