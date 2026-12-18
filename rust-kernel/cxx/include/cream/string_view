@@ -1,0 +1,127 @@
+// CreamOS freestanding <string_view>
+//
+// 极简实现：只依赖 <cstddef>，不分配内存，不使用异常（越界操作直接终止）。
+#pragma once
+
+#include <cstddef>
+
+namespace std {
+
+struct char_traits {
+    using char_type = char;
+
+    static constexpr std::size_t length(const char* text) {
+        std::size_t result = 0;
+        while (text[result] != '\0') {
+            ++result;
+        }
+        return result;
+    }
+
+    static constexpr int compare(const char* left, const char* right, std::size_t count) {
+        for (std::size_t index = 0; index < count; ++index) {
+            if (left[index] != right[index]) {
+                return left[index] < right[index] ? -1 : 1;
+            }
+        }
+        return 0;
+    }
+
+    static constexpr const char* find(const char* text, std::size_t count, char needle) {
+        for (std::size_t index = 0; index < count; ++index) {
+            if (text[index] == needle) {
+                return text + index;
+            }
+        }
+        return nullptr;
+    }
+
+    static constexpr void copy(char* dest, const char* src, std::size_t count) {
+        for (std::size_t index = 0; index < count; ++index) {
+            dest[index] = src[index];
+        }
+    }
+};
+
+// 没有异常：越界访问 = 直接终止（cream-cxx-rt 的 abort）。
+[[noreturn]] inline void __cream_view_abort() { *static_cast<volatile int*>(nullptr) = 0; }
+
+template <class Char, class Traits = char_traits>
+class basic_string_view {
+public:
+    using traits_type = Traits;
+    using value_type = Char;
+    using size_type = std::size_t;
+    using const_reference = const Char&;
+    using const_pointer = const Char*;
+    using const_iterator = const Char*;
+    using iterator = const_iterator;
+
+    constexpr basic_string_view() noexcept : data_(nullptr), size_(0) {}
+    constexpr basic_string_view(const Char* text) noexcept
+        : data_(text), size_(text == nullptr ? 0 : Traits::length(text)) {}
+    constexpr basic_string_view(const Char* text, size_type count) noexcept
+        : data_(text), size_(count) {}
+    template <size_type N>
+    constexpr basic_string_view(const Char (&text)[N]) noexcept : data_(text), size_(N - 1) {}
+
+    constexpr const_iterator begin() const noexcept { return data_; }
+    constexpr const_iterator end() const noexcept { return data_ + size_; }
+    constexpr const_pointer data() const noexcept { return data_; }
+    constexpr size_type size() const noexcept { return size_; }
+    constexpr size_type length() const noexcept { return size_; }
+    constexpr bool empty() const noexcept { return size_ == 0; }
+
+    constexpr const_reference operator[](size_type index) const noexcept { return data_[index]; }
+    constexpr const_reference front() const noexcept { return data_[0]; }
+    constexpr const_reference back() const noexcept { return data_[size_ - 1]; }
+
+    constexpr basic_string_view substr(size_type offset, size_type count = max_size()) const noexcept {
+        if (offset > size_) {
+            offset = size_;
+        }
+        const size_type remainder = size_ - offset;
+        return basic_string_view(data_ + offset, count < remainder ? count : remainder);
+    }
+
+    constexpr int compare(basic_string_view other) const noexcept {
+        const size_type shared = size_ < other.size_ ? size_ : other.size_;
+        const int result = Traits::compare(data_, other.data_, shared);
+        if (result != 0) {
+            return result;
+        }
+        if (size_ == other.size_) {
+            return 0;
+        }
+        return size_ < other.size_ ? -1 : 1;
+    }
+
+    constexpr bool starts_with(basic_string_view prefix) const noexcept {
+        return size_ >= prefix.size_ && compare(basic_string_view(data_, prefix.size_)) == 0;
+    }
+
+    constexpr bool ends_with(basic_string_view suffix) const noexcept {
+        return size_ >= suffix.size_ &&
+               compare(basic_string_view(data_ + (size_ - suffix.size_), suffix.size_)) == 0;
+    }
+
+    constexpr static size_type max_size() noexcept { return static_cast<size_type>(-1) / sizeof(Char); }
+
+    friend constexpr bool operator==(basic_string_view left, basic_string_view right) noexcept {
+        return left.compare(right) == 0;
+    }
+    friend constexpr bool operator!=(basic_string_view left, basic_string_view right) noexcept {
+        return left.compare(right) != 0;
+    }
+    friend constexpr bool operator<(basic_string_view left, basic_string_view right) noexcept {
+        return left.compare(right) < 0;
+    }
+
+private:
+    const Char* data_;
+    size_type size_;
+};
+
+using string_view = basic_string_view<char>;
+
+} // namespace std

@@ -1,0 +1,33 @@
+[package]
+name = "rust-kernel"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[build-dependencies]
+bootloader = "0.11.10"
+cream-kernel = { path = "kernel", artifact = "bin", target = "x86_64-unknown-none" }
+bitflags = "2.4.0"
+
+[workspace]
+members = ["kernel"]
+default-members = ["."]
+resolver = "2"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+
+[unstable]
+bindeps = true
+
+[patch.crates-io]
+accessor = { path = "vendor/accessor-0.3.3" }
+bit_field = { path = "vendor/bit_field-0.10.1" }
+num-derive = { path = "vendor/num-derive-0.3.3" }
+num-traits = { path = "vendor/num-traits-0.2.14" }
+paste = { path = "vendor/paste-1.0.4" }

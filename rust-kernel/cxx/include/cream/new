@@ -1,0 +1,83 @@
+// CreamOS freestanding <new>
+//
+// 提供 operator new/delete 的完整声明（含 sized / aligned / nothrow 与 placement 形式），
+// 以及 std::nothrow 与 std::align_val_t。实现全部在 cream-cxx-rt 里（静态 arena）。
+#pragma once
+
+#include <cstddef>
+
+namespace std {
+
+enum class align_val_t : size_t {};
+
+struct nothrow_t {
+    explicit nothrow_t() = default;
+};
+
+inline constexpr nothrow_t nothrow{};
+
+// 无异常模型下这些类型只是占位（任何 throw 都会直接 SYS_EXIT(134)）。
+class bad_alloc {
+public:
+    bad_alloc() noexcept = default;
+    const char* what() const noexcept { return "bad_alloc"; }
+};
+
+class bad_array_new_length : public bad_alloc {
+public:
+    const char* what() const noexcept { return "bad_array_new_length"; }
+};
+
+struct destroying_delete_t {
+    explicit destroying_delete_t() = default;
+};
+inline constexpr destroying_delete_t destroying_delete{};
+
+} // namespace std
+
+// --- 普通 new/delete -------------------------------------------------------
+void* operator new(std::size_t size);
+void* operator new[](std::size_t size);
+void operator delete(void* pointer) noexcept;
+void operator delete[](void* pointer) noexcept;
+
+// --- sized delete ----------------------------------------------------------
+void operator delete(void* pointer, std::size_t size) noexcept;
+void operator delete[](void* pointer, std::size_t size) noexcept;
+
+// --- aligned new/delete ----------------------------------------------------
+void* operator new(std::size_t size, std::align_val_t align);
+void* operator new[](std::size_t size, std::align_val_t align);
+void operator delete(void* pointer, std::align_val_t align) noexcept;
+void operator delete[](void* pointer, std::align_val_t align) noexcept;
+void operator delete(void* pointer, std::size_t size, std::align_val_t align) noexcept;
+void operator delete[](void* pointer, std::size_t size, std::align_val_t align) noexcept;
+
+// --- nothrow new/delete ----------------------------------------------------
+void* operator new(std::size_t size, const std::nothrow_t& tag) noexcept;
+void* operator new[](std::size_t size, const std::nothrow_t& tag) noexcept;
+void* operator new(std::size_t size, std::align_val_t align, const std::nothrow_t& tag) noexcept;
+void* operator new[](std::size_t size, std::align_val_t align, const std::nothrow_t& tag) noexcept;
+void operator delete(void* pointer, const std::nothrow_t& tag) noexcept;
+void operator delete[](void* pointer, const std::nothrow_t& tag) noexcept;
+
+// --- placement new ---------------------------------------------------------
+// 标准要求这些是 inline 定义（不产生强符号）。
+inline void* operator new(std::size_t, void* place) noexcept { return place; }
+inline void* operator new[](std::size_t, void* place) noexcept { return place; }
+inline void operator delete(void*, void*) noexcept {}
+inline void operator delete[](void*, void*) noexcept {}
+
+namespace std {
+
+template <class Type>
+constexpr Type* launder(Type* pointer) noexcept {
+    return __builtin_launder(pointer);
+}
+
+template <class Type>
+constexpr void destroy_at(Type* pointer) noexcept {
+    pointer->~Type();
+}
+
+} // namespace std

@@ -1,0 +1,35 @@
+// CreamOS freestanding <cstddef>
+//
+// 只提供 no_std 环境下真正需要的类型：size_t / ptrdiff_t / nullptr_t / byte /
+// max_align_t 以及 offsetof。没有任何运行时依赖。
+#pragma once
+
+#define CREAM_CXX_HEADER 1
+
+namespace std {
+
+using size_t = __SIZE_TYPE__;
+using ptrdiff_t = __PTRDIFF_TYPE__;
+using nullptr_t = decltype(nullptr);
+
+// 对齐要求至少覆盖 x86_64 的 long double。
+struct max_align_t {
+    long long __cream_ll;
+    long double __cream_ld;
+};
+
+enum class byte : unsigned char {};
+
+template <class Int>
+constexpr byte to_byte(Int value) noexcept {
+    return static_cast<byte>(static_cast<unsigned char>(value));
+}
+
+template <class Int>
+constexpr Int to_integer(byte value) noexcept {
+    return static_cast<Int>(static_cast<unsigned char>(value));
+}
+
+} // namespace std
+
+#define offsetof(Type, Member) __builtin_offsetof(Type, Member)

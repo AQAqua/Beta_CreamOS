@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "cream-sdk"
+version = "0.1.0"
+edition = "2021"
+description = "CreamOS user-space SDK: no_std syscall bindings for x86_64-unknown-none"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+panic = "abort"

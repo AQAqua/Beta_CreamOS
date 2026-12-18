@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = [
+    "kernel",
+    "creamos-kernel-runner",
+]
+
+[unstable]
+bindeps = true

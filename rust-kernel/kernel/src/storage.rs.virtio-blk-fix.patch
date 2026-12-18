@@ -1,0 +1,106 @@
+--- storage.rs	2026-11-27 18:37:24
++++ /tmp/storage_fixed.rs	2026-11-27 18:37:24
+@@ -77,7 +77,8 @@
+ unsafe impl Hal for KernelHal {
+     fn dma_alloc(pages: usize, _direction: BufferDirection) -> (u64, NonNull<u8>) {
+         let paddr = DMA_NEXT.load(Ordering::Acquire);
+-        let vaddr = NonNull::new(paddr as *mut u8).expect("null DMA address");
++        let virt = PHYSICAL_MEMORY_OFFSET.load(Ordering::Acquire) + paddr;
++        let vaddr = NonNull::new(virt as *mut u8).expect("null DMA address");
+         DMA_NEXT.store(paddr + (pages as u64) * PAGE_SIZE, Ordering::Release);
+         (paddr, vaddr)
+     }
+@@ -108,7 +109,7 @@
+             | (u32::from(register_offset) & 0xfc);
+         unsafe {
+             crate::arch::outl(PCI_CONFIG_ADDRESS, address);
+-            crate::arch::inw(PCI_CONFIG_DATA) as u32
++            crate::arch::inl(PCI_CONFIG_DATA)
+         }
+     }
+     fn write_word(&mut self, device_function: DeviceFunction, register_offset: u8, value: u32) {
+@@ -119,7 +120,7 @@
+             | (u32::from(register_offset) & 0xfc);
+         unsafe {
+             crate::arch::outl(PCI_CONFIG_ADDRESS, address);
+-            crate::arch::outw(PCI_CONFIG_DATA, value as u16);
++            crate::arch::outl(PCI_CONFIG_DATA, value);
+         }
+     }
+     unsafe fn unsafe_clone(&self) -> Self { *self }
+@@ -946,21 +947,73 @@
+     let mut found_block = false;
+     for bus in 0..=u8::MAX {
+         for (device_function, info) in pci_root.enumerate_bus(bus) {
++            if info.vendor_id == 0x1af4 {
++                let kind = match virtio_device_type(&info) {
++                    Some(DeviceType::Block) => 1u8,
++                    Some(_) => 2u8,
++                    None => 0u8,
++                };
++                let msg = format!(
++                    "PCI diag bus={} dev={} fn={} vendor={:04x} device={:04x} class={:02x} sub={:02x} progif={:02x} vtype={}
++",
++                    device_function.bus, device_function.device, device_function.function,
++                    info.vendor_id, info.device_id, info.class, info.subclass, info.prog_if, kind
++                );
++                crate::serial::write_str(&msg);
++            }
+             if virtio_device_type(&info) != Some(DeviceType::Block) { continue; }
++            // DMA 池必须在 VirtIOSBlk::new 之前就绪：HAL::dma_alloc 从 DMA_NEXT 分配，
++            // 初始为 0 会被 virtio-drivers 判成 DmaError。
++            DMA_START.store(0x40000000, Ordering::Release);
++            DMA_NEXT.store(0x40000000, Ordering::Release);
++            DMA_END.store(0x60000000, Ordering::Release);
+             let (_, command) = pci_root.get_status_command(device_function);
+             pci_root.set_command(
+                 device_function,
+                 command | Command::MEMORY_SPACE | Command::BUS_MASTER,
+             );
++            crate::serial::write_str("blk: creating transport
++");
+             let transport = match PciTransport::new::<KernelHal, _>(&mut pci_root, device_function) {
+                 Ok(transport) => transport,
+-                Err(_) => continue,
++                Err(_) => { crate::serial::write_str("PCI blk: transport init failed
++"); continue; }
+             };
++            crate::serial::write_str("blk: transport ok, creating driver
++");
+             let mut driver = match VirtIOBlk::new(transport) {
+                 Ok(driver) => driver,
+-                Err(_) => continue,
++                Err(e) => {
++                    let msg = format!("PCI blk: VirtIOBlk::new failed: {:?}
++", e);
++                    crate::serial::write_str(&msg);
++                    continue;
++                }
+             };
+             let sectors = driver.capacity();
++            {
++                let msg = format!("blk: capacity={} sectors
++", sectors);
++                crate::serial::write_str(&msg);
++            }
++            {
++                // 临时自检：直接读 0 号扇区，确认队列真的能完成请求
++                let mut probe = [0u8; 512];
++                crate::serial::write_str("blk: probe read sector 0...
++");
++                match VirtIOBlk::read_blocks(&mut driver, 0, &mut probe) {
++                    Ok(()) => {
++                        let msg = format!("blk: probe ok sig={:02x}{:02x} bps={}
++", probe[510], probe[511], u16::from_le_bytes([probe[11], probe[12]]));
++                        crate::serial::write_str(&msg);
++                    }
++                    Err(e) => {
++                        let msg = format!("blk: probe failed {:?}
++", e);
++                        crate::serial::write_str(&msg);
++                    }
++                }
++            }
+             BLOCK_DEVICE_SECTORS.store(sectors, Ordering::Release);
+             {
+                 *ensure_block_device().lock() = Box::new(driver);

@@ -1,0 +1,9 @@
+[package]
+name = "skia-bake"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+skia-safe = "0.78"

@@ -1,0 +1,144 @@
+// CreamOS freestanding <vector>
+//
+// 最小可用实现：只用 `operator new/delete`（静态 arena），不用异常。
+// 容量翻倍增长；越界/分配失败的检查一律走 std::__cream_abort（终止进程）。
+//
+// 注意：arena 不回收内存，`clear()` 只析构不还内存；反复 `push_back`
+// 增长会消耗 arena。guest 程序请尽量预留容量（reserve）。
+#pragma once
+
+#include <cstddef>
+
+namespace std {
+
+[[noreturn]] inline void __cream_abort() { *static_cast<volatile int*>(nullptr) = 0; }
+
+template <class Type>
+class vector {
+public:
+    using value_type = Type;
+    using size_type = std::size_t;
+    using iterator = Type*;
+    using const_iterator = const Type*;
+
+    vector() noexcept : data_(nullptr), size_(0), capacity_(0) {}
+    explicit vector(size_type count) : data_(nullptr), size_(0), capacity_(0) { resize(count); }
+    vector(const vector& other) : data_(nullptr), size_(0), capacity_(0) {
+        reserve(other.size_);
+        for (size_type index = 0; index < other.size_; ++index) {
+            push_back(other.data_[index]);
+        }
+    }
+    vector& operator=(const vector& other) {
+        if (this != &other) {
+            clear();
+            reserve(other.size_);
+            for (size_type index = 0; index < other.size_; ++index) {
+                push_back(other.data_[index]);
+            }
+        }
+        return *this;
+    }
+    ~vector() { clear(); }
+
+    Type* data() noexcept { return data_; }
+    const Type* data() const noexcept { return data_; }
+    size_type size() const noexcept { return size_; }
+    size_type capacity() const noexcept { return capacity_; }
+    bool empty() const noexcept { return size_ == 0; }
+
+    iterator begin() noexcept { return data_; }
+    iterator end() noexcept { return data_ + size_; }
+    const_iterator begin() const noexcept { return data_; }
+    const_iterator end() const noexcept { return data_ + size_; }
+
+    Type& operator[](size_type index) noexcept { return data_[index]; }
+    const Type& operator[](size_type index) const noexcept { return data_[index]; }
+
+    Type& front() noexcept { return data_[0]; }
+    Type& back() noexcept { return data_[size_ - 1]; }
+    const Type& back() const noexcept { return data_[size_ - 1]; }
+
+    void reserve(size_type wanted) {
+        if (wanted <= capacity_) {
+            return;
+        }
+        Type* grown = static_cast<Type*>(::operator new(wanted * sizeof(Type)));
+        if (grown == nullptr) {
+            __cream_abort();
+        }
+        for (size_type index = 0; index < size_; ++index) {
+            ::new (static_cast<void*>(grown + index)) Type(static_cast<Type&&>(data_[index]));
+            data_[index].~Type();
+        }
+        if (data_ != nullptr) {
+            ::operator delete(data_);
+        }
+        data_ = grown;
+        capacity_ = wanted;
+    }
+
+    void push_back(const Type& value) {
+        ensure_one_more();
+        ::new (static_cast<void*>(data_ + size_)) Type(value);
+        ++size_;
+    }
+
+    void push_back(Type&& value) {
+        ensure_one_more();
+        ::new (static_cast<void*>(data_ + size_)) Type(static_cast<Type&&>(value));
+        ++size_;
+    }
+
+    template <class... Args>
+    Type& emplace_back(Args&&... args) {
+        ensure_one_more();
+        Type* slot = new (static_cast<void*>(data_ + size_)) Type(static_cast<Args&&>(args)...);
+        ++size_;
+        return *slot;
+    }
+
+    void pop_back() {
+        if (size_ == 0) {
+            __cream_abort();
+        }
+        --size_;
+        data_[size_].~Type();
+    }
+
+    void clear() noexcept {
+        for (size_type index = 0; index < size_; ++index) {
+            data_[index].~Type();
+        }
+        size_ = 0;
+    }
+
+    void resize(size_type wanted) {
+        if (wanted < size_) {
+            while (size_ > wanted) {
+                pop_back();
+            }
+            return;
+        }
+        reserve(wanted);
+        while (size_ < wanted) {
+            ::new (static_cast<void*>(data_ + size_)) Type();
+            ++size_;
+        }
+    }
+
+private:
+    void ensure_one_more() {
+        if (size_ < capacity_) {
+            return;
+        }
+        const size_type grown = capacity_ == 0 ? 4 : capacity_ * 2;
+        reserve(grown);
+    }
+
+    Type* data_;
+    size_type size_;
+    size_type capacity_;
+};
+
+} // namespace std

@@ -1,0 +1,28 @@
+[workspace]
+
+[package]
+name = "cream-cxx-rt"
+version = "0.1.0"
+edition = "2021"
+description = "CreamOS C++ 兼容层运行时：纯 Rust no_std 实现，向 clang++ 编译的 guest 程序提供 C/C++ ABI 符号"
+license = "MIT"
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+# 无外部依赖：只用 core。
+[dependencies]
+
+[features]
+default = []
+# 把静态堆缩到不足 4 KiB（内核当前每进程只有一张 4 KiB 用户数据页时可选用）。
+tiny-arena = []
+# 交给最终程序提供 panic handler（一般不需要）。
+no-panic-handler = []
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+debug = false
+strip = true
