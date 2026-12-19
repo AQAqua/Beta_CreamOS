@@ -1,10 +1,12 @@
+# Beta_CreamOS: source & drivers only — no images or build artifacts
 build/
 *.iso
 *.img
 *.qcow2
+*.vmdk
 *.bin
-rust-kernel/target/
-*.bak-*
-*.bak
+**/target/
+*.bak*
 .DS_Store
 *.log
+*.tgz
