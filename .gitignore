@@ -1,12 +1,26 @@
-# Beta_CreamOS: source & drivers only — no images or build artifacts
-build/
+# === Beta_CreamOS: source, config, drivers, docs only ===
+# Disk images / build artifacts (never upload)
 *.iso
 *.img
 *.qcow2
 *.vmdk
 *.bin
 **/target/
+rust-kernel/cxx/build/
+*.o
+*.a
+*.elf
+*.so
+*.efi
 *.bak*
 .DS_Store
 *.log
-*.tgz
+cargo-home/
+
+# build/ : allow screenshots & source snapshots only
+build/*
+!build/screenshots/
+!build/creamos_src_snapshot.tgz
+!build/creamos_patch.tgz
+!build/console-shot-*.png
+!build/creamos-*.png
