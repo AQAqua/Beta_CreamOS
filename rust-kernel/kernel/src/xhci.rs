@@ -1395,6 +1395,38 @@ fn pci_write32(bus: u8, device: u8, function: u8, offset: u8, value: u32) {
     }
 }
 
+/// Ask the firmware to stop emulating USB keyboard/mouse through SMI.
+///
+/// PCI config offset 0x68 is the USB Legacy Support register on USB host
+/// controllers. Bit 15 (SMI enable at 16-bit offset 0x68) routes HID traffic
+/// into firmware SMM, which makes the OS driver see nothing. Bit 13
+/// (OS-owned) is set by the OS to request ownership; bit 14 (BIOS-owned)
+/// stays set while the firmware still owns the controller. With
+/// PS2Controller disabled (UTM) or on real firmware, this hand-off is the
+/// difference between working and dead input.
+fn take_usb_legacy_ownership(bus: u8, device: u8, function: u8) {
+    let mut value = pci_read32(bus, device, function, 0x68);
+    if value & 0xffff == 0xffff {
+        return;
+    }
+    // Clear SMI enable (bit 15) and any legacy emulation enables (bits 0-7),
+    // then claim OS ownership (bit 13).
+    value &= !(1 << 15);
+    value &= !0xff;
+    value |= 1 << 13;
+    pci_write32(bus, device, function, 0x68, value);
+    // Wait for the firmware to release the controller (BIOS-owned clears).
+    for _ in 0..1_000_000u32 {
+        let current = pci_read32(bus, device, function, 0x68);
+        if current & (1 << 14) == 0 {
+            crate::serial::write_str("XHCI: USB legacy ownership taken\n");
+            return;
+        }
+        core::hint::spin_loop();
+    }
+    crate::serial::write_str("XHCI: USB legacy ownership timeout\n");
+}
+
 fn find_xhci_controllers() -> Vec<u64> {
     let mut controllers: Vec<u64> = Vec::new();
     for bus in 0..=255u8 {
@@ -1425,6 +1457,7 @@ fn find_xhci_controllers() -> Vec<u64> {
                 }
                 let command = pci_read32(bus, device, function, 0x04);
                 pci_write32(bus, device, function, 0x04, command | 0x2 | 0x4);
+                take_usb_legacy_ownership(bus, device, function);
                 // 一台机器上可能同时存在多个 xHCI 控制器（UTM/q35 就有 -usb 的
                 // qemu-xhci 加一个 nec-usb-xhci）。键盘鼠标挂在哪个控制器上
                 // 并不固定，只认第一个控制器就会在另一个控制器上永远收不到输入。

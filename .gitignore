@@ -1,23 +1,11 @@
 # Beta_CreamOS: source & drivers only — no images or build artifacts
-
-# Disk images / disk image formats (do not upload)
 build/
 *.iso
 *.img
 *.qcow2
-*.vmdk
 *.bin
-
-# Rust build artifacts (do not upload)
 rust-kernel/target/
-
-# Backup files (do not upload)
 *.bak-*
 *.bak
-
-# macOS system files
 .DS_Store
-
-# Logs (do not upload)
 *.log
-*.tgz

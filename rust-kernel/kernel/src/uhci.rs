@@ -214,6 +214,31 @@ fn pci_write32(bus: u8, dev: u8, func: u8, off: u8, val: u32) {
     }
 }
 
+/// Ask the firmware to stop emulating USB keyboard/mouse through SMI.
+///
+/// PCI config offset 0x68 is the USB Legacy Support register. Bit 15 (SMI
+/// enable) routes HID traffic into firmware SMM, so the OS driver sees
+/// nothing. Bit 13 is OS-owned, bit 14 stays set while firmware owns the
+/// controller.
+fn take_usb_legacy_ownership(bus: u8, dev: u8, func: u8) {
+    let mut value = pci_read32(bus, dev, func, 0x68);
+    if value & 0xffff == 0xffff {
+        return;
+    }
+    value &= !(1 << 15);
+    value &= !0xff;
+    value |= 1 << 13;
+    pci_write32(bus, dev, func, 0x68, value);
+    for _ in 0..1_000_000u32 {
+        if pci_read32(bus, dev, func, 0x68) & (1 << 14) == 0 {
+            crate::serial::write_str("UHCI: USB legacy ownership taken\n");
+            return;
+        }
+        core::hint::spin_loop();
+    }
+    crate::serial::write_str("UHCI: USB legacy ownership timeout\n");
+}
+
 fn find_uhci_controllers() -> Vec<u16> {
     let mut out = Vec::new();
     for bus in 0..=255u8 {
@@ -242,6 +267,7 @@ fn find_uhci_controllers() -> Vec<u16> {
                 }
                 let cmd = pci_read32(bus, dev, func, 0x04);
                 pci_write32(bus, dev, func, 0x04, cmd | 0x1 | 0x4); // IO + bus master
+                take_usb_legacy_ownership(bus, dev, func);
                 crate::serial::write_str("UHCI: controller at io=");
                 crate::serial::write_u64(io as u64);
                 crate::serial::write_str(" id=");
@@ -723,10 +749,14 @@ pub fn init() -> Result<(), &'static str> {
         controller.start();
 
         let mut addr = 1u8;
-        for port in [PORTSC1, PORTSC1 + 2] {
-            if addr > 2 {
-                break;
-            }
+        // UHCI exposes up to 8 root ports (PORTSC1 + 2*n). UTM/q35 places the
+        // HID devices on whichever companion port the firmware assigned, so
+        // scan them all and keep going across controllers.
+        let mut ports = [0u16; 8];
+        for (i, port) in ports.iter_mut().enumerate() {
+            *port = PORTSC1 + (i as u16) * 2;
+        }
+        for port in ports {
             if !controller.reset_port(port) {
                 continue;
             }
