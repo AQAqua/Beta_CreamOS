@@ -1,4 +1,3 @@
-# Beta_CreamOS: source & drivers only — no images or build artifacts
 build/
 *.iso
 *.img
