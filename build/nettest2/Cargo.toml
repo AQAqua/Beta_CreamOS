@@ -1,0 +1,23 @@
+[package]
+name = "nettest2"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+smoltcp = { version = "0.11", default-features = false, features = ["medium-ethernet", "proto-ipv4", "proto-dhcpv4", "proto-dns", "socket-tcp", "socket-udp", "socket-dhcpv4", "socket-dns", "alloc"] }
+sha2 = { version = "0.10", default-features = false }
+hmac = { version = "0.12", default-features = false }
+chacha20 = { version = "0.9", default-features = false }
+p256 = { version = "0.13", default-features = false, features = ["ecdh", "ecdsa", "arithmetic"] }
+rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+heapless = { version = "0.8", default-features = false }
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+
+
+[profile.dev]
+panic = "abort"
+debug = 0
+opt-level = 1

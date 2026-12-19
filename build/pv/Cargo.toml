@@ -1,0 +1,11 @@
+[package]
+name="pv"
+version="0.1.0"
+edition="2021"
+
+[dependencies]
+polyval = { version = "0.6", default-features = false }
+
+[profile.release]
+panic = "abort"
+opt-level = 3

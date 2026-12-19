@@ -1,0 +1,10 @@
+[package]
+name="m"
+version="0.1.0"
+edition="2021"
+
+[dependencies]
+smoltcp = { version = "0.11", default-features = false }
+
+[profile.dev]
+panic="abort"

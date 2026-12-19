@@ -1,0 +1,15 @@
+[package]
+name = "nettest"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+smoltcp = { version = "0.11", default-features = false, features = ["medium-ip", "proto-ipv4", "socket-tcp", "socket-udp", "socket-dhcpv4", "socket-dns", "alloc", "defmt"] }
+
+
+[profile.dev]
+panic = "abort"
+debug = 0

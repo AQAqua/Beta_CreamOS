@@ -1,0 +1,10 @@
+[package]
+name="m"
+version="0.1.0"
+edition="2021"
+
+[dependencies]
+aes = { version = "0.8.4", default-features = false }
+
+[profile.release]
+panic="abort"

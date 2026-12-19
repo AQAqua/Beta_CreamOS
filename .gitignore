@@ -6,6 +6,7 @@
 *.vmdk
 *.bin
 **/target/
+build/*/target/
 rust-kernel/cxx/build/
 *.o
 *.a
@@ -17,10 +18,26 @@ rust-kernel/cxx/build/
 *.log
 cargo-home/
 
-# build/ : allow screenshots & source snapshots only
+# build/ : allow sources, screenshots, snapshots; exclude everything else
 build/*
 !build/screenshots/
 !build/creamos_src_snapshot.tgz
 !build/creamos_patch.tgz
 !build/console-shot-*.png
 !build/creamos-*.png
+!build/cryptomatrix/
+!build/cryptotest/
+!build/i128test/
+!build/nettest/
+!build/nettest2/
+!build/pv/
+!build/sha2test/
+!build/smoltest/
+!build/softcrypto/
+!build/tlstest/
+!build/USB_EFI/boot.json
+
+# inside those test crates, only Cargo files and src sources
+!build/*/Cargo.toml
+!build/*/Cargo.lock
+!build/*/src/
